@@ -1,0 +1,25 @@
+version: "3.9"
+services:
+  mongo:
+    image: mongo:6
+    container_name: skillbarter-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+  backend:
+    build:
+      context: ./backend
+    container_name: skillbarter-backend
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/skillbarter
+      - CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+      - SECRET_KEY=${SECRET_KEY:-dev-secret}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY:-dev-jwt-secret}
+    depends_on:
+      - mongo
+    ports:
+      - "5000:5000"
+volumes:
+  mongo_data:
